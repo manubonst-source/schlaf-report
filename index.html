@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schlaf-Report</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F5F0E8">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sd" id="einrichten" hidden>
+  <div class="sd-setup">
+    <h1 class="sd-title">Schlaf-Report verbinden</h1>
+    <div class="sd-card">
+      <h2 class="sd-h2">Adresse deiner Web-App</h2>
+      <p class="sd-note">Füge die Adresse ein, die Google dir nach „Bereitstellen“ zeigt. Sie beginnt mit https://script.google.com/macros/s/ und endet mit /exec.</p>
+      <input type="url" id="adresse" aria-label="Adresse der Web-App" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+      <div class="sd-form"><button type="button" class="sd-btn sd-dark" id="verbinden">Verbinden</button></div>
+      <p class="sd-warn" id="verbinden-fehler" role="alert" hidden></p>
+    </div>
+    <p class="sd-note">Diese Seite selbst enthält keine Schlafdaten. Sie holt sie erst nach dem Verbinden aus deinem Google-Konto.</p>
+  </div>
+</div>
+<div class="sd" id="report" hidden>
+  <header class="sd-top" id="kopf">
+    <div><p class="sd-date" data-draw="heute-datum">—</p><h1 class="sd-title">Schlaf-Report</h1></div>
+    <div class="sd-dot" aria-hidden="true"></div>
+  </header>
+
+  <section class="sd-tab" id="heute" aria-label="Heute">
+    <div class="sd-day" id="tageswahl">
+      <button type="button" class="sd-day-arrow" id="nacht-zurueck" aria-label="Nacht davor"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <label class="sd-day-pill"><span class="dash-skeleton" data-draw="nacht-label" data-source="zeitraum" data-field="nacht_label" data-where="n=1">—</span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+        <input type="date" class="sd-day-input" data-draw="nacht-datum" data-source="tage" aria-label="Nacht wählen"></label>
+      <button type="button" class="sd-day-arrow" id="nacht-vor" aria-label="Nacht danach"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="sd-seg" role="group" aria-label="Zeitraum">
+      <button type="button" class="sd-on" data-range="1" aria-pressed="true">Nacht</button>
+      <button type="button" data-range="7" aria-pressed="false">7 Nächte</button>
+      <button type="button" data-range="30" aria-pressed="false">30 Nächte</button>
+    </div>
+    <p class="sd-note" id="keine-daten" style="text-align:center" hidden>Für diese Nacht hat die Uhr keine Schlafdaten geliefert.</p>
+    <p class="sd-note" id="noch-keine-daten" style="text-align:center" hidden>Die letzte Nacht ist noch nicht in der Tabelle angekommen, oder die Uhr war nicht an.</p>
+    <p class="sd-note" id="daten-laden" style="text-align:center" hidden>Neue Daten werden geladen …</p>
+    <div class="sd-group" data-range-group="1">
+<div class="sd-card" id="karte-schlafwert" data-embeddable><div class="sd-center"><div class="sd-ring" style="--size:210px"><div class="sd-arc" data-draw="ring-h1-wert" data-source="zeitraum"></div><div class="sd-in"><span class="sd-lbl">Schlafwert</span><b class="sd-big-score dash-skeleton" data-draw="h1-wert" data-source="zeitraum" data-field="wert" data-where="n=1">—</b><span class="sd-lbl">von 100</span></div></div></div><p class="sd-note" style="text-align:center;margin-top:8px">Eigener Wert · Zepp-Score: <b class="dash-skeleton" data-draw="k-zepp" data-source="wertkennzahl" data-field="zepp" data-row="0">—</b></p></div>
+<div class="sd-card sd-teile"><h2 class="sd-h2">So setzt sich der Wert zusammen</h2><div class="sd-teil"><span>Dauer</span><b><span class="dash-skeleton" data-draw="h1-p_dauer" data-source="zeitraum" data-field="p_dauer" data-where="n=1">—</span> / 80</b><div class="sd-teilbar"><i data-draw="h1-p_dauer-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Tief- und REM-Schlaf</span><b><span class="dash-skeleton" data-draw="h1-p_erholung" data-source="zeitraum" data-field="p_erholung" data-where="n=1">—</span> / 8</b><div class="sd-teilbar"><i data-draw="h1-p_erholung-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Regelmässigkeit</span><b><span class="dash-skeleton" data-draw="h1-p_konstanz" data-source="zeitraum" data-field="p_konstanz" data-where="n=1">—</span> / 6</b><div class="sd-teilbar"><i data-draw="h1-p_konstanz-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Effizienz</span><b><span class="dash-skeleton" data-draw="h1-p_effizienz" data-source="zeitraum" data-field="p_effizienz" data-where="n=1">—</span> / 3</b><div class="sd-teilbar"><i data-draw="h1-p_effizienz-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Einschlafen</span><b><span class="dash-skeleton" data-draw="h1-p_einschlaf" data-source="zeitraum" data-field="p_einschlaf" data-where="n=1">—</span> / 3</b><div class="sd-teilbar"><i data-draw="h1-p_einschlaf-bar" data-source="zeitraum"></i></div></div></div>
+<div class="sd-mini-row"><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h1-dauer" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h1-dauer-pct" data-source="zeitraum" data-field="dauer_pct" data-where="n=1">—</b></div></div><span class="sd-lbl">Dauer</span><b class="dash-skeleton" data-draw="h1-dauer-v" data-source="zeitraum" data-field="dauer" data-where="n=1">—</b></div><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h1-tief" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h1-tief-pct" data-source="zeitraum" data-field="tief_pct" data-where="n=1">—</b></div></div><span class="sd-lbl">Tiefschlaf</span><b class="dash-skeleton" data-draw="h1-tief-v" data-source="zeitraum" data-field="tief_min" data-where="n=1">—</b></div><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h1-rem" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h1-rem-pct" data-source="zeitraum" data-field="rem_pct" data-where="n=1">—</b></div></div><span class="sd-lbl">REM</span><b class="dash-skeleton" data-draw="h1-rem-v" data-source="zeitraum" data-field="rem_min" data-where="n=1">—</b></div></div>
+<div class="sd-card sd-trio"><div><p class="sd-lbl">Eingeschlafen</p><b class="sd-mid dash-skeleton" data-draw="h1-bett" data-source="zeitraum" data-field="bett" data-where="n=1">—</b></div><div><p class="sd-lbl">Aufgewacht</p><b class="sd-mid dash-skeleton" data-draw="h1-auf" data-source="zeitraum" data-field="auf" data-where="n=1">—</b></div><div><p class="sd-lbl">Ruhepuls</p><b class="sd-mid dash-skeleton" data-draw="h1-puls" data-source="zeitraum" data-field="puls" data-where="n=1">—</b></div></div>
+<div class="sd-pair"><div class="sd-card"><p class="sd-lbl">Ziel <span data-draw="ziel">—</span></p><b class="sd-mid dash-skeleton" data-draw="h1-ziel" data-source="zeitraum" data-field="ziel_text" data-where="n=1">—</b></div><div class="sd-card"><p class="sd-lbl">Einschlafdauer</p><b class="sd-mid dash-skeleton" data-draw="h1-latenz" data-source="zeitraum" data-field="latenz" data-where="n=1">—</b></div></div>
+</div>
+<div class="sd-group" data-range-group="7" hidden>
+<div class="sd-card" id="karte-schlafwert-7" data-embeddable><div class="sd-center"><div class="sd-ring" style="--size:210px"><div class="sd-arc" data-draw="ring-h7-wert" data-source="zeitraum"></div><div class="sd-in"><span class="sd-lbl">Schlafwert</span><b class="sd-big-score dash-skeleton" data-draw="h7-wert" data-source="zeitraum" data-field="wert" data-where="n=7">—</b><span class="sd-lbl">Ø von 100</span></div></div></div><p class="sd-note" style="text-align:center;margin-top:8px">Schnitt aus <b class="dash-skeleton" data-draw="h7-n" data-source="zeitraum" data-field="naechte" data-where="n=7">—</b> Nächten</p></div>
+<div class="sd-card sd-teile"><h2 class="sd-h2">So setzt sich der Wert zusammen</h2><div class="sd-teil"><span>Dauer</span><b><span class="dash-skeleton" data-draw="h7-p_dauer" data-source="zeitraum" data-field="p_dauer" data-where="n=7">—</span> / 80</b><div class="sd-teilbar"><i data-draw="h7-p_dauer-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Tief- und REM-Schlaf</span><b><span class="dash-skeleton" data-draw="h7-p_erholung" data-source="zeitraum" data-field="p_erholung" data-where="n=7">—</span> / 8</b><div class="sd-teilbar"><i data-draw="h7-p_erholung-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Regelmässigkeit</span><b><span class="dash-skeleton" data-draw="h7-p_konstanz" data-source="zeitraum" data-field="p_konstanz" data-where="n=7">—</span> / 6</b><div class="sd-teilbar"><i data-draw="h7-p_konstanz-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Effizienz</span><b><span class="dash-skeleton" data-draw="h7-p_effizienz" data-source="zeitraum" data-field="p_effizienz" data-where="n=7">—</span> / 3</b><div class="sd-teilbar"><i data-draw="h7-p_effizienz-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Einschlafen</span><b><span class="dash-skeleton" data-draw="h7-p_einschlaf" data-source="zeitraum" data-field="p_einschlaf" data-where="n=7">—</span> / 3</b><div class="sd-teilbar"><i data-draw="h7-p_einschlaf-bar" data-source="zeitraum"></i></div></div></div>
+<div class="sd-mini-row"><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h7-dauer" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h7-dauer-pct" data-source="zeitraum" data-field="dauer_pct" data-where="n=7">—</b></div></div><span class="sd-lbl">Ø Dauer</span><b class="dash-skeleton" data-draw="h7-dauer-v" data-source="zeitraum" data-field="dauer" data-where="n=7">—</b></div><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h7-tief" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h7-tief-pct" data-source="zeitraum" data-field="tief_pct" data-where="n=7">—</b></div></div><span class="sd-lbl">Ø Tiefschlaf</span><b class="dash-skeleton" data-draw="h7-tief-v" data-source="zeitraum" data-field="tief_min" data-where="n=7">—</b></div><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h7-rem" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h7-rem-pct" data-source="zeitraum" data-field="rem_pct" data-where="n=7">—</b></div></div><span class="sd-lbl">Ø REM</span><b class="dash-skeleton" data-draw="h7-rem-v" data-source="zeitraum" data-field="rem_min" data-where="n=7">—</b></div></div>
+<div class="sd-card sd-trio"><div><p class="sd-lbl">Ø Eingeschlafen</p><b class="sd-mid dash-skeleton" data-draw="h7-bett" data-source="zeitraum" data-field="bett" data-where="n=7">—</b></div><div><p class="sd-lbl">Ø Aufgewacht</p><b class="sd-mid dash-skeleton" data-draw="h7-auf" data-source="zeitraum" data-field="auf" data-where="n=7">—</b></div><div><p class="sd-lbl">Ø Ruhepuls</p><b class="sd-mid dash-skeleton" data-draw="h7-puls" data-source="zeitraum" data-field="puls" data-where="n=7">—</b></div></div>
+<div class="sd-pair"><div class="sd-card"><p class="sd-lbl">Ziel erreicht</p><span class="sd-mid"><span class="dash-skeleton" data-draw="h7-zieln" data-source="zeitraum" data-field="ziel_n" data-where="n=7">—</span> von <span class="dash-skeleton" data-draw="h7-n2" data-source="zeitraum" data-field="naechte" data-where="n=7">—</span></span></div><div class="sd-card"><p class="sd-lbl">Einschlafdauer</p><b class="sd-mid dash-skeleton" data-draw="h7-latenz" data-source="zeitraum" data-field="latenz" data-where="n=7">—</b></div></div>
+</div>
+<div class="sd-group" data-range-group="30" hidden>
+<div class="sd-card" id="karte-schlafwert-30" data-embeddable><div class="sd-center"><div class="sd-ring" style="--size:210px"><div class="sd-arc" data-draw="ring-h30-wert" data-source="zeitraum"></div><div class="sd-in"><span class="sd-lbl">Schlafwert</span><b class="sd-big-score dash-skeleton" data-draw="h30-wert" data-source="zeitraum" data-field="wert" data-where="n=30">—</b><span class="sd-lbl">Ø von 100</span></div></div></div><p class="sd-note" style="text-align:center;margin-top:8px">Schnitt aus <b class="dash-skeleton" data-draw="h30-n" data-source="zeitraum" data-field="naechte" data-where="n=30">—</b> Nächten</p></div>
+<div class="sd-card sd-teile"><h2 class="sd-h2">So setzt sich der Wert zusammen</h2><div class="sd-teil"><span>Dauer</span><b><span class="dash-skeleton" data-draw="h30-p_dauer" data-source="zeitraum" data-field="p_dauer" data-where="n=30">—</span> / 80</b><div class="sd-teilbar"><i data-draw="h30-p_dauer-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Tief- und REM-Schlaf</span><b><span class="dash-skeleton" data-draw="h30-p_erholung" data-source="zeitraum" data-field="p_erholung" data-where="n=30">—</span> / 8</b><div class="sd-teilbar"><i data-draw="h30-p_erholung-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Regelmässigkeit</span><b><span class="dash-skeleton" data-draw="h30-p_konstanz" data-source="zeitraum" data-field="p_konstanz" data-where="n=30">—</span> / 6</b><div class="sd-teilbar"><i data-draw="h30-p_konstanz-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Effizienz</span><b><span class="dash-skeleton" data-draw="h30-p_effizienz" data-source="zeitraum" data-field="p_effizienz" data-where="n=30">—</span> / 3</b><div class="sd-teilbar"><i data-draw="h30-p_effizienz-bar" data-source="zeitraum"></i></div></div><div class="sd-teil"><span>Einschlafen</span><b><span class="dash-skeleton" data-draw="h30-p_einschlaf" data-source="zeitraum" data-field="p_einschlaf" data-where="n=30">—</span> / 3</b><div class="sd-teilbar"><i data-draw="h30-p_einschlaf-bar" data-source="zeitraum"></i></div></div></div>
+<div class="sd-mini-row"><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h30-dauer" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h30-dauer-pct" data-source="zeitraum" data-field="dauer_pct" data-where="n=30">—</b></div></div><span class="sd-lbl">Ø Dauer</span><b class="dash-skeleton" data-draw="h30-dauer-v" data-source="zeitraum" data-field="dauer" data-where="n=30">—</b></div><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h30-tief" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h30-tief-pct" data-source="zeitraum" data-field="tief_pct" data-where="n=30">—</b></div></div><span class="sd-lbl">Ø Tiefschlaf</span><b class="dash-skeleton" data-draw="h30-tief-v" data-source="zeitraum" data-field="tief_min" data-where="n=30">—</b></div><div class="sd-mini"><div class="sd-ring" style="--size:74px"><div class="sd-arc" data-draw="ring-h30-rem" data-source="zeitraum"></div><div class="sd-in"><b class="sd-pct dash-skeleton" data-draw="h30-rem-pct" data-source="zeitraum" data-field="rem_pct" data-where="n=30">—</b></div></div><span class="sd-lbl">Ø REM</span><b class="dash-skeleton" data-draw="h30-rem-v" data-source="zeitraum" data-field="rem_min" data-where="n=30">—</b></div></div>
+<div class="sd-card sd-trio"><div><p class="sd-lbl">Ø Eingeschlafen</p><b class="sd-mid dash-skeleton" data-draw="h30-bett" data-source="zeitraum" data-field="bett" data-where="n=30">—</b></div><div><p class="sd-lbl">Ø Aufgewacht</p><b class="sd-mid dash-skeleton" data-draw="h30-auf" data-source="zeitraum" data-field="auf" data-where="n=30">—</b></div><div><p class="sd-lbl">Ø Ruhepuls</p><b class="sd-mid dash-skeleton" data-draw="h30-puls" data-source="zeitraum" data-field="puls" data-where="n=30">—</b></div></div>
+<div class="sd-pair"><div class="sd-card"><p class="sd-lbl">Ziel erreicht</p><span class="sd-mid"><span class="dash-skeleton" data-draw="h30-zieln" data-source="zeitraum" data-field="ziel_n" data-where="n=30">—</span> von <span class="dash-skeleton" data-draw="h30-n2" data-source="zeitraum" data-field="naechte" data-where="n=30">—</span></span></div><div class="sd-card"><p class="sd-lbl">Einschlafdauer</p><b class="sd-mid dash-skeleton" data-draw="h30-latenz" data-source="zeitraum" data-field="latenz" data-where="n=30">—</b></div></div>
+</div>
+
+  </section>
+
+  <section class="sd-tab" id="woche" aria-label="Woche" hidden>
+    <div class="sd-seg" role="group" aria-label="Zeitraum">
+      <button type="button" class="sd-on" data-span="7" aria-pressed="true">Woche</button>
+      <button type="button" data-span="30" aria-pressed="false">Monat</button>
+    </div>
+    <div class="sd-card" id="schlafdauer-woche" data-embeddable>
+      <div data-span-group="7"><p class="sd-lbl">Ø Schlafdauer</p><div class="sd-num"><span class="dash-skeleton" data-draw="w7-dauer" data-source="zeitraum" data-field="dauer" data-where="n=7">—</span> <small>Ziel <span data-draw="ziel">—</span></small></div></div><div data-span-group="30" hidden><p class="sd-lbl">Ø Schlafdauer</p><div class="sd-num"><span class="dash-skeleton" data-draw="w30-dauer" data-source="zeitraum" data-field="dauer" data-where="n=30">—</span> <small>Ziel <span data-draw="ziel">—</span></small></div></div>
+      <div class="sd-chart dash-skeleton" data-draw="chart-woche-dauer" data-source="naechte"></div>
+    </div>
+    <div class="sd-card" id="schlafwert" data-embeddable>
+      <div data-span-group="7"><p class="sd-lbl">Ø Schlafwert</p><div class="sd-num"><span class="dash-skeleton" data-draw="w7-wert" data-source="zeitraum" data-field="wert" data-where="n=7">—</span> <small>von 100</small></div></div><div data-span-group="30" hidden><p class="sd-lbl">Ø Schlafwert</p><div class="sd-num"><span class="dash-skeleton" data-draw="w30-wert" data-source="zeitraum" data-field="wert" data-where="n=30">—</span> <small>von 100</small></div></div>
+      <div class="sd-chart dash-skeleton" data-draw="chart-wert" data-source="schlafwert zepp"></div>
+      <p class="sd-legend"><span><i class="sd-sw" style="background:#C96442"></i>Eigener Wert</span><span><i class="sd-sw" style="background:#2B2A27;border-radius:50%"></i>Zepp-Score</span></p>
+      <div class="sd-form">
+        <span class="sd-lbl">Zepp-Score eintragen</span>
+        <select class="dash-select sd-time" id="zepp-datum" aria-label="Nacht" data-draw="zepp-datum" data-source="naechte"></select>
+        <input type="number" class="sd-time" id="zepp-score" aria-label="Zepp-Score" min="0" max="100" step="1" placeholder="0–100" style="width:84px">
+        <button type="button" class="sd-btn sd-dark" id="zepp-speichern">Speichern</button>
+      </div>
+      <p class="sd-warn" id="zepp-fehler" hidden>Das wurde nicht gespeichert. Bitte eine Zahl von 0 bis 100 eingeben.</p>
+    </div>
+    <div class="sd-pair" data-span-group="7"><div class="sd-card"><p class="sd-lbl">Ziel erreicht</p><span class="sd-num"><span class="dash-skeleton" data-draw="w7-zieln" data-source="zeitraum" data-field="ziel_n" data-where="n=7">—</span> / <span class="dash-skeleton" data-draw="w7-n" data-source="zeitraum" data-field="naechte" data-where="n=7">—</span></span></div><div class="sd-card"><p class="sd-lbl">Ø Eingeschlafen</p><span class="sd-num"><span class="dash-skeleton" data-draw="w7-bett" data-source="zeitraum" data-field="bett" data-where="n=7">—</span></span></div></div><div class="sd-pair" data-span-group="30" hidden><div class="sd-card"><p class="sd-lbl">Ziel erreicht</p><span class="sd-num"><span class="dash-skeleton" data-draw="w30-zieln" data-source="zeitraum" data-field="ziel_n" data-where="n=30">—</span> / <span class="dash-skeleton" data-draw="w30-n" data-source="zeitraum" data-field="naechte" data-where="n=30">—</span></span></div><div class="sd-card"><p class="sd-lbl">Ø Eingeschlafen</p><span class="sd-num"><span class="dash-skeleton" data-draw="w30-bett" data-source="zeitraum" data-field="bett" data-where="n=30">—</span></span></div></div>
+    <div class="sd-jahr" id="jahr" data-embeddable>
+      <div class="sd-chart dash-skeleton" style="min-height:560px;margin:0" data-draw="chart-jahr" data-source="naechte"></div>
+      <p class="sd-jahr-legend"><span>Schlaf</span><span><i style="background:#E5484D"></i>&lt; 6:00</span><span><i style="background:#D9661F"></i>6:00–6:30</span><span><i style="background:#F5B57A"></i>6:30–7:00</span><span><i style="background:#9BE8B4"></i>7:00–7:30</span><span><i style="background:#2E9B5E"></i>7:30–9:00</span><span><i style="background:#7CC6F0"></i>ab 9:00</span></p>
+    </div>
+    <div class="sd-card" id="schlaffenster" data-embeddable>
+      <h2 class="sd-h2">Wann du geschlafen hast</h2>
+      <p class="sd-note">Jeder Balken reicht vom Einschlafen bis zum Aufwachen.</p>
+      <div class="sd-chart dash-skeleton" data-draw="chart-fenster" data-source="naechte"></div>
+    </div>
+  </section>
+
+  <section class="sd-tab" id="plan" aria-label="Plan" hidden>
+    <div class="sd-hero" id="licht-aus" data-embeddable>
+      <div id="licht-tag">
+        <p class="sd-lbl">Licht aus um</p>
+        <div class="sd-hero-time dash-skeleton" data-draw="p-lichtaus" data-source="plan" data-field="lichtaus" data-row="0">—</div>
+        <p class="sd-lbl"><span data-draw="p-countdown">—</span> · Wecker <span class="dash-skeleton" data-draw="p-weck" data-source="plan" data-field="weckzeit" data-row="0">—</span></p>
+        <button type="button" class="sd-light-btn" id="licht-aus-knopf">Licht aus</button>
+        <p class="sd-ok">Zuletzt gedrückt: <b class="dash-skeleton" data-draw="l-zuletzt" data-source="lichtaus">—</b></p>
+      </div>
+      <div id="licht-nacht" hidden>
+        <svg class="sd-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <div class="sd-hero-time sd-gn">Gute Nacht</div>
+        <p class="sd-lbl">Bis morgen! Licht aus um <b data-draw="l-zeit" data-source="lichtaus">—</b> · Wecker <b class="dash-skeleton" data-draw="p-weck3" data-source="plan" data-field="weckzeit" data-row="0">—</b></p>
+        <button type="button" class="sd-light-btn sd-an-btn" id="licht-an-knopf">Licht an</button>
+        <p class="sd-ok">Musst du nochmal aufstehen? Drück „Licht an“. Danach zählt das nächste „Licht aus“. Wenn dein Wecker klingelt, verschwindet diese Ansicht von selbst.</p>
+      </div>
+      <p class="sd-ok sd-warn" id="licht-fehler" hidden>Das wurde nicht gespeichert. Bitte nochmal drücken.</p>
+    </div>
+    <div class="sd-card sd-rows" id="abendplan">
+      <h2 class="sd-h2">Abendplan für <span class="dash-skeleton" data-draw="p-tag" data-source="plan" data-field="tag" data-row="0">—</span></h2>
+      <div class="sd-r"><span>Abendroutine ab</span><b class="dash-skeleton" data-draw="p-routine" data-source="plan" data-field="routine" data-row="0">—</b></div>
+      <div class="sd-r"><span>Licht aus</span><b class="dash-skeleton" style="color:var(--t-tc)" data-draw="p-lichtaus2" data-source="plan" data-field="lichtaus" data-row="0">—</b></div>
+      <div class="sd-r"><span>Eingeschlafen etwa</span><b class="dash-skeleton" data-draw="p-einschlafen" data-source="plan" data-field="einschlafen" data-row="0">—</b></div>
+      <div class="sd-r"><span>Wecker</span><b class="dash-skeleton" data-draw="p-weck2" data-source="plan" data-field="weckzeit" data-row="0">—</b></div>
+      <p class="sd-note" style="margin-top:6px">Damit du <b data-draw="ziel">—</b> wirklich schläfst, rechne ich <b class="dash-skeleton" data-draw="p-latenz" data-source="plan" data-field="einschlaf_min" data-row="0">—</b> Einschlafzeit dazu (<span class="dash-skeleton" data-draw="p-latenz-quelle" data-source="plan" data-field="latenz_quelle" data-row="0">—</span>).</p>
+    </div>
+    <div class="sd-card" id="weckzeit" data-embeddable>
+      <h2 class="sd-h2">Wecker morgen</h2>
+      <p class="sd-note"><span class="dash-skeleton" data-draw="p-quelle" data-source="plan" data-field="quelle" data-row="0">—</span>. Standard: <span id="standard-text">—</span>.</p>
+      <div class="sd-chips">
+        <button type="button" class="sd-btn sd-chip" data-wake="05:35">05:35</button>
+        <button type="button" class="sd-btn sd-chip" data-wake="05:45">05:45</button>
+        <button type="button" class="sd-btn sd-chip" data-wake="06:05">06:05</button>
+        <button type="button" class="sd-btn sd-chip" data-wake="06:15">06:15</button>
+        <button type="button" class="sd-btn sd-chip" data-wake="06:45">06:45</button>
+        <button type="button" class="sd-btn sd-chip" data-wake="07:30">07:30</button>
+      </div>
+      <div class="sd-form">
+        <input type="time" class="sd-time" id="weck-eingabe" aria-label="Andere Weckzeit" step="300">
+        <button type="button" class="sd-btn sd-dark" id="weck-speichern">Speichern</button>
+        <button type="button" class="sd-btn" id="weck-standard">Standard</button>
+      </div>
+      <p class="sd-warn" id="weck-fehler" hidden>Das wurde nicht gespeichert. Bitte nochmal versuchen.</p>
+    </div>
+    <div class="sd-card" id="einschlafdauer">
+      <h2 class="sd-h2">Einschlafdauer</h2>
+      <p class="sd-note">Von „Licht aus“ bis zum Einschlafen laut Uhr. Die Nacht erscheint, sobald die Uhr sie geliefert hat.</p>
+      <div class="sd-tablewrap">
+        <table class="sd-table" data-source="einschlaf" data-row-key="datum">
+          <thead><tr><th data-field="datum">Datum</th><th data-field="licht_aus">Licht aus</th><th data-field="einschlafen">Eingeschlafen</th><th data-field="einschlaf">Dauer</th></tr></thead>
+          <tbody data-draw="tabelle-einschlaf"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sd-tab" id="phasen" aria-label="Phasen" hidden>
+    <div class="sd-card" id="phasen-letzte">
+      <h2 class="sd-h2">Schlafphasen · <span class="dash-skeleton" data-draw="nacht-label2" data-source="zeitraum" data-field="nacht_label" data-where="n=1">—</span></h2>
+      <div class="sd-phasebar dash-skeleton" data-draw="phasen-balken" data-source="naechte tage"></div>
+      <p class="sd-legend"><span><i class="sd-sw" style="background:#2B2A27"></i>Tief <b data-draw="ph-tief" class="dash-skeleton" data-source="zeitraum" data-field="tief_min" data-where="n=1">—</b></span><span><i class="sd-sw" style="background:#C96442"></i>REM <b data-draw="ph-rem" class="dash-skeleton" data-source="zeitraum" data-field="rem_min" data-where="n=1">—</b></span><span><i class="sd-sw" style="background:#EBCFB3"></i>Leicht <b data-draw="ph-leicht" class="dash-skeleton" data-source="zeitraum" data-field="leicht_min" data-where="n=1">—</b></span><span><i class="sd-sw" style="background:#D9A272"></i>Wach <b data-draw="ph-wach" class="dash-skeleton" data-source="zeitraum" data-field="wach_min" data-where="n=1">—</b></span></p>
+    </div>
+    <div class="sd-card" id="schlafdauer" data-embeddable>
+      <h2 class="sd-h2">Phasen pro Nacht</h2>
+      <p class="sd-note">Gestapelt nach Schlafphasen, gestrichelt dein Ziel.</p>
+      <div class="sd-chart dash-skeleton" style="min-height:220px" data-draw="chart-dauer" data-source="naechte"></div>
+      <p class="sd-legend"><span><i class="sd-sw" style="background:#2B2A27"></i>Tiefschlaf</span><span><i class="sd-sw" style="background:#C96442"></i>REM</span><span><i class="sd-sw" style="background:#EBCFB3"></i>Leichtschlaf</span></p>
+    </div>
+    <div class="sd-card" id="alle-naechte">
+      <h2 class="sd-h2">Alle Nächte</h2>
+      <div class="sd-tablewrap">
+        <table class="sd-table" data-source="naechte" data-row-key="datum">
+          <thead><tr>
+            <th data-field="datum">Datum</th><th data-field="bettzeit">Eingeschlafen</th><th data-field="aufwachzeit">Aufgewacht</th><th data-field="schlaf">Schlaf</th>
+            <th data-field="tief">Tief</th><th data-field="rem">REM</th><th data-field="leicht">Leicht</th><th data-field="ruhepuls">Puls</th><th data-field="ziel">Ziel</th>
+            <th data-source="schlafwert" data-field="wert">Wert</th><th data-source="zepp" data-field="score">Zepp</th>
+          </tr></thead>
+          <tbody data-draw="tabelle"></tbody>
+        </table>
+      </div>
+    </div>
+    <details class="sd-details sd-card" id="erklaerung">
+      <summary>So entstehen die Zahlen</summary>
+      <p>Die Uhr (Amazfit GTS 2 mini) schickt deine Nächte an die Zepp-App, Zepp schreibt sie in Health Connect, und die App „Health Data Export“ trägt sie in deine Google-Tabelle ein. Diese App liest die Tabelle jedes Mal, wenn du es öffnest oder zu ihm zurückkehrst.</p>
+      <p>Schlaf = Leichtschlaf + Tiefschlaf + REM, ohne Wachphasen. Eingeschlafen und aufgewacht sind die Zeiten, die die Uhr erkannt hat.</p>
+      <p>Hattest du die Uhr nachts nicht an, bleibt der Tag leer und zählt in keinem Schnitt. Schlaf am Tag (nach 10:00 begonnen, vor Mitternacht fertig) gehört nicht zur Nacht und zählt nicht mit.</p>
+      <p>Die Ringe: Schlafwert von 100; Dauer im Verhältnis zum Ziel; Tiefschlaf voll bei 20 % des Schlafs; REM voll bei 23 %.</p>
+      <p>Beim Schlafwert zählt am meisten, wie lange du schläfst: Ab 08:00 gibt es dafür 80 Punkte, jede halbe Stunde weniger kostet knapp 9. Die übrigen 20 Punkte kommen von Tief- und REM-Schlaf (8), Regelmässigkeit (6), Effizienz (3) und Einschlafen (3). Fehlt eine Messung, gibt es für diesen Teil die Hälfte. Er ist eine eigene Berechnung, nicht der Zepp-Score.</p>
+      <p>Das Ziel ist vorläufig. Nach zwei bis vier Wochen bestimmen wir aus deinen eigenen Daten, welche Schlafdauer und welche Zeiten für dich am besten sind.</p>
+    </details>
+    <details class="sd-details sd-card" id="verbindung">
+      <summary>Verbindung</summary>
+      <p>Diese App ist mit deinem Google Apps Script verbunden. Der Zugang ist nur auf diesem Gerät gespeichert. Stand der Daten: <b id="stand">—</b></p>
+      <div class="sd-form">
+        <button type="button" class="sd-btn sd-dark" id="geraet-knopf">Weiteres Gerät verbinden</button>
+        <button type="button" class="sd-btn" id="trennen-knopf">Dieses Gerät trennen</button>
+      </div>
+      <div id="geraet" hidden>
+        <div class="sd-qr" id="qr"></div>
+        <p>Scanne den Code mit der Kamera des anderen Geräts. Wer diesen Code hat, kann deine Schlafdaten sehen. Zeig oder schick ihn also niemandem.</p>
+      </div>
+    </details>
+  </section>
+
+  <nav class="sd-tabbar" aria-label="Bereiche">
+    <button type="button" class="sd-on" data-tab="heute" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>Heute</button>
+    <button type="button" data-tab="woche"><svg viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Woche</button>
+    <button type="button" data-tab="plan"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Plan</button>
+    <button type="button" data-tab="phasen"><svg viewBox="0 0 24 24"><path d="M3 17c3 0 3-6 6-6s3 4 6 4 3-8 6-8"/></svg>Phasen</button>
+  </nav>
+</div>
+<div class="sd-status sd" id="status" style="min-height:0;display:block" role="status" hidden></div>
+<script src="d3.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="runtime.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
